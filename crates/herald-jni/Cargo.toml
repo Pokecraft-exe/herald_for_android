@@ -1,8 +1,8 @@
 [package]
 name = "herald-jni"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Pont JNI entre le moteur Herald et l'app Android (enveloppe Java `codes.herald.android.HeraldNative`)."
+description = "Pont JNI entre l'analyse de Herald Desktop (bibliothèque herald_desktop) et l'app Android (enveloppe Java `codes.herald.android.HeraldNative`)."
 license = "AGPL-3.0-only"
 publish = false
 
@@ -11,9 +11,8 @@ name = "herald_jni"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+# Même analyse, mêmes réglages, même historique que l'app de bureau.
+async-herald-desktop = { path = "../../apps/desktop", default-features = false }
 herald-engine = { path = "../herald-engine" }
-herald-cli = { path = "../herald-cli" }
 jni = "0.21"
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["rt-multi-thread"] }

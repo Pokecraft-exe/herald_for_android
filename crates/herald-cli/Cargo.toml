@@ -1,20 +1,16 @@
 [package]
 name = "herald-cli"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "CLI d'analyse de code Herald (sans IA, déterministe) — moteur open source."
+description = "CLI d'analyse de code Herald (sans IA, déterministe) : même analyse que l'app de bureau."
 license = "AGPL-3.0-only"
-
-[lib]
-name = "herald_cli"
-path = "src/lib.rs"
 
 [[bin]]
 name = "herald"
 path = "src/main.rs"
 
 [dependencies]
-herald-engine = { path = "../herald-engine" }
-walkdir = "2"
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# Analyse de l'app de bureau, sans son interface : mêmes règles, mêmes
+# exclusions (.gitignore, herald.config.json), même note.
+async-herald-desktop = { path = "../../apps/desktop", default-features = false }
 serde_json = "1"

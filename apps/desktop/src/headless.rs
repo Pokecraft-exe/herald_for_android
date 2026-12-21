@@ -12,7 +12,6 @@
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -71,9 +70,10 @@ pub fn requested_open() -> Option<PathBuf> {
 }
 
 /// Erreur renvoyée à l'extension : code stable et message lisible.
-struct Failure {
-    code: &'static str,
-    message: String,
+#[derive(Debug)]
+pub struct Failure {
+    pub code: &'static str,
+    pub message: String,
 }
 
 impl Failure {
@@ -88,7 +88,7 @@ impl Failure {
 /// `--analyze` : analyse, écrit le rapport sur stdout ; renvoie le code de sortie.
 pub fn run_analyze(path: &Path) -> i32 {
     progress(0, "Préparation");
-    let (output, code) = match analyze(path) {
+    let (output, code) = match analyze(path, &progress) {
         Ok(report) => (report, 0),
         Err(failure) => (json!({ "error": failure.message, "code": failure.code }), 1),
     };
@@ -98,7 +98,12 @@ pub fn run_analyze(path: &Path) -> i32 {
     code
 }
 
-fn analyze(path: &Path) -> Result<Value, Failure> {
+/// Analyse un dossier comme la fenêtre (règles, réglages, `herald.config.json`,
+/// historique, CVE) et renvoie le rapport JSON. `on_progress` reçoit chaque
+/// étape (pourcentage, message), depuis un autre fil.
+///
+/// Utilisé par `--analyze`, le CLI `herald` et l'app Android.
+pub fn analyze(path: &Path, on_progress: &(dyn Fn(u32, &str) + Sync)) -> Result<Value, Failure> {
     if path.as_os_str().is_empty() {
         return Err(Failure::new(
             "invalid_path",
@@ -132,23 +137,21 @@ fn analyze(path: &Path) -> Result<Value, Failure> {
     let previous_score = project.report.as_ref().map(|report| report.summary.score);
 
     let phase = SharedPhase::default();
-    let done = Arc::new(AtomicBool::new(false));
-    let reporter = {
-        let phase = Arc::clone(&phase);
-        let done = Arc::clone(&done);
-        std::thread::spawn(move || report_progress(&phase, &done))
-    };
-    let result = engine::analyze_project(
-        engine::Request {
-            path: &path,
-            remote: remote.as_deref(),
-            fetch_rules: true,
-            previous_score,
-        },
-        &phase,
-    );
-    done.store(true, Ordering::Relaxed);
-    reporter.join().ok();
+    let done = AtomicBool::new(false);
+    let result = std::thread::scope(|scope| {
+        scope.spawn(|| report_progress(&phase, &done, on_progress));
+        let result = engine::analyze_project(
+            engine::Request {
+                path: &path,
+                remote: remote.as_deref(),
+                fetch_rules: true,
+                previous_score,
+            },
+            &phase,
+        );
+        done.store(true, Ordering::Relaxed);
+        result
+    });
     let analysis = result.map_err(|message| {
         let code = if message.starts_with("Aucun fichier") {
             "no_files"
@@ -160,23 +163,27 @@ fn analyze(path: &Path) -> Result<Value, Failure> {
     let report = analysis.report;
 
     // Historique local, comme une analyse lancée depuis la fenêtre.
-    progress(95, "Enregistrement dans l'historique");
+    on_progress(95, "Enregistrement dans l'historique");
     let local_id = store::save_analysis(&path, &report);
     store::save_dependencies(&path, &analysis.dependencies);
     let _ = local_id;
 
-    progress(97, "Vérification des dépendances (CVE)");
+    on_progress(97, "Vérification des dépendances (CVE)");
     match cve::scan(&name, &path, &analysis.dependencies) {
         Ok(advisories) => store::replace_alerts(&path, &advisories),
         Err(err) => eprintln!("[cve] {err}"),
     }
-    progress(100, "Analyse terminée");
+    on_progress(100, "Analyse terminée");
 
     Ok(report_json(&name, &path, &report))
 }
 
 /// Écrit l'étape en cours tant que l'analyse tourne (une ligne par changement).
-fn report_progress(phase: &SharedPhase, done: &AtomicBool) {
+fn report_progress(
+    phase: &SharedPhase,
+    done: &AtomicBool,
+    on_progress: &(dyn Fn(u32, &str) + Sync),
+) {
     let mut last = None;
     while !done.load(Ordering::Relaxed) {
         let current = phase.lock().ok().map(|progress| {
@@ -202,7 +209,7 @@ fn report_progress(phase: &SharedPhase, done: &AtomicBool) {
         });
         if current.is_some() && current != last {
             if let Some((percent, message)) = &current {
-                progress(*percent, message);
+                on_progress(*percent, message);
             }
             last = current;
         }
