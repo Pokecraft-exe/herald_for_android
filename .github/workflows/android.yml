@@ -31,8 +31,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      # Le runner a déjà un SDK Android ($ANDROID_HOME) : on y ajoute seulement
+      # la plateforme et le NDK voulus, avec son propre sdkmanager.
+      - name: Android SDK et NDK
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | sort -V | tail -n1)/sdkmanager
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Rust
         uses: dtolnay/rust-toolchain@stable
@@ -46,9 +52,6 @@ jobs:
 
       - name: cargo-ndk
         run: cargo install cargo-ndk --locked
-
-      - name: NDK
-        run: echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
       - name: Tests du pont JNI
         run: cargo test --locked -p herald-jni -p herald-cli
