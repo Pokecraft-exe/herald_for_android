@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Herald</string>
+
+    <string name="home_title">Analyze your code, on your phone</string>
+    <string name="home_subtitle">Explicit rules, precise issues and a score out of 100. No AI, and nothing leaves your device: the Herald engine runs natively on your phone.</string>
+    <string name="analyze_folder">Analyze a folder</string>
+    <string name="analyze_file">Analyze a file</string>
+    <string name="reanalyze_named">Re-analyze %s</string>
+    <string name="open_report">Open a JSON report</string>
+    <string name="termux_card_label">Command line</string>
+    <string name="termux_card_body">Run the herald CLI in Termux, then open its reports here with herald --open.</string>
+    <string name="engine_version">Engine %s · 100%% on-device</string>
+
+    <string name="progress_scanning">Reading files…</string>
+    <string name="progress_analyzing">Analyzing…</string>
+    <string name="progress_loading">Opening report…</string>
+    <string name="progress_found">%d files found</string>
+    <string name="progress_files">%1$d / %2$d files</string>
+
+    <string name="score_value">%d/100</string>
+    <plurals name="summary">
+        <item quantity="one">%1$d issue · %2$d files analyzed</item>
+        <item quantity="other">%1$d issues · %2$d files analyzed</item>
+    </plurals>
+    <plurals name="count_errors">
+        <item quantity="one">%d error</item>
+        <item quantity="other">%d errors</item>
+    </plurals>
+    <plurals name="count_warnings">
+        <item quantity="one">%d warning</item>
+        <item quantity="other">%d warnings</item>
+    </plurals>
+    <plurals name="count_infos">
+        <item quantity="one">%d info</item>
+        <item quantity="other">%d infos</item>
+    </plurals>
+
+    <string name="filter_all_categories">All categories</string>
+    <string name="filter_all_severities">All severities</string>
+    <string name="severity_error">Errors</string>
+    <string name="severity_warning">Warnings</string>
+    <string name="severity_info">Infos</string>
+    <string name="severity_error_one">Error</string>
+    <string name="severity_warning_one">Warning</string>
+    <string name="severity_info_one">Info</string>
+    <string name="category_security">Security</string>
+    <string name="category_quality">Quality</string>
+    <string name="category_dependencies">Dependencies</string>
+    <string name="category_git">Git</string>
+    <string name="category_pattern">Patterns</string>
+    <string name="category_tests">Tests</string>
+    <string name="category_devops">DevOps</string>
+    <string name="empty_no_issues">No issues found. Nice work.</string>
+    <string name="empty_filtered">No issues match these filters.</string>
+
+    <string name="detail_location">%1$s, line %2$d, column %3$d</string>
+    <string name="detail_no_source">Source not available for an imported report.</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="close">Close</string>
+
+    <string name="action_reanalyze">Re-analyze</string>
+    <string name="action_share">Share summary</string>
+    <string name="action_export">Save JSON report</string>
+    <string name="action_about">About</string>
+    <string name="about_text">Herald %1$s — deterministic code analysis, without AI.\n\nEngine %2$s, written in Rust and embedded in this app through a Java (JNI) wrapper. All analysis happens on this device; only dependency checks query public vulnerability databases.\n\nAGPL-3.0-only.</string>
+    <string name="exported">Report saved</string>
+    <string name="share_title">Herald report</string>
+
+    <string name="error_title">Analysis failed</string>
+    <string name="error_no_files">No files to analyze here.</string>
+    <string name="error_not_report">This file is not a Herald report.</string>
+    <string name="error_read">Could not read: %s</string>
+    <string name="permission_title">Storage access needed</string>
+    <string name="permission_body">To analyze %s by its path, Herald needs access to all files. You can also pick the folder with \"Analyze a folder\" instead.</string>
+    <string name="permission_grant">Grant access</string>
+
+    <string name="termux_title">Herald in Termux</string>
+    <string name="termux_intro">The herald command-line tool runs natively in Termux. Build it once from source, then use it in any project. With --open, the report opens in this app.</string>
+    <string name="termux_open">Open Termux</string>
+    <string name="termux_missing">Termux is not installed. Get it from F-Droid or GitHub.</string>
+    <string name="termux_step_install">1 · Install</string>
+    <string name="termux_step_install_note">Installs Rust and clang, builds herald in release mode and puts it in $PREFIX/bin.</string>
+    <string name="termux_step_run">2 · Analyze</string>
+    <string name="termux_step_open">3 · Open the report in this app</string>
+    <string name="termux_step_open_note">Writes the JSON report and hands it to Herald with termux-open.</string>
+    <string name="termux_step_path">Or: let the app analyze a shared folder</string>
+    <string name="termux_step_path_note">For folders in shared storage (needs all-files access in the app).</string>
+</resources>

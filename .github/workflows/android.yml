@@ -1,0 +1,78 @@
+# App Android (enveloppe Java + moteur Rust en JNI) et CLI `herald` pour
+# Termux. Produit l'APK et le binaire Termux (aarch64) en artefacts. Aucun
+# secret : l'APK de release est signé avec la clé de debug du runner.
+
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Code
+        uses: actions/checkout@v4
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+
+      - name: cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+
+      - name: Tests du pont JNI
+        run: cargo test --locked -p herald-jni -p herald-cli
+
+      - name: CLI pour Termux (aarch64)
+        run: |
+          cargo ndk -t arm64-v8a --platform 24 build --release --locked -p herald-cli
+          mkdir -p dist
+          cp target/aarch64-linux-android/release/herald dist/herald
+          cp android/termux/herald-open dist/
+          tar -C dist -czf herald-termux-aarch64.tar.gz herald herald-open
+
+      - name: APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Artefact APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: herald-android-apk
+          path: android/app/build/outputs/apk/release/*.apk
+
+      - name: Artefact Termux
+        uses: actions/upload-artifact@v4
+        with:
+          name: herald-termux-aarch64
+          path: herald-termux-aarch64.tar.gz

@@ -10,6 +10,7 @@ Ce dépôt contient tout Herald côté machine de l'utilisateur :
 | [`crates/herald-engine`](crates/herald-engine) | Le moteur : parsers (tree-sitter, 15 langages), langage de règles `.herald`, analyseurs intégrés, notation. 117 règles. |
 | [`crates/herald-cli`](crates/herald-cli) | Le CLI `herald`, pour analyser un dossier en local, dans un terminal ou en CI. |
 | [`apps/desktop`](apps/desktop) | **Async Herald**, l'app de bureau native (Rust, [GPUI](https://gpui.rs)) pour macOS, Windows et Linux. |
+| [`android`](android) | **Herald pour Android** : app native (enveloppe Java du moteur via JNI, [`crates/herald-jni`](crates/herald-jni)) et CLI pour Termux. |
 
 Toute l'analyse se fait sur votre machine : aucun fichier source n'est envoyé.
 Le service [herald.codes](https://herald.codes) ajoute le compte, l'historique des notes et l'analyse de dépôts
@@ -28,6 +29,15 @@ cargo run -p async-herald-desktop --release
 ```
 
 Détails (architecture, publication, mises à jour) : [`apps/desktop/README.md`](apps/desktop/README.md).
+
+## Android
+
+- **App** : interface Android native ; le moteur Rust est embarqué via une enveloppe Java (JNI).
+  `cd android && ./gradlew assembleDebug` (SDK, NDK et `cargo-ndk` requis).
+- **Termux** : `sh android/termux/install.sh` compile et installe `herald` ; `herald . --open`
+  affiche le rapport dans l'app.
+
+Détails : [`android/README.md`](android/README.md).
 
 ## CLI
 
