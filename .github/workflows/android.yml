@@ -64,9 +64,23 @@ jobs:
           cp android/termux/herald-open dist/
           tar -C dist -czf herald-termux-aarch64.tar.gz herald herald-open
 
+      # Clé de signature fixe (facultative) : secrets HERALD_KEYSTORE (keystore
+      # en base64) et HERALD_KEYSTORE_PASSWORD. Sans eux, clé de debug du runner.
+      - name: Clé de signature
+        env:
+          HERALD_KEYSTORE: ${{ secrets.HERALD_KEYSTORE }}
+        run: |
+          if [ -n "$HERALD_KEYSTORE" ]; then
+            echo "$HERALD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/herald.jks"
+            echo "HERALD_KEYSTORE_FILE=$RUNNER_TEMP/herald.jks" >> "$GITHUB_ENV"
+          fi
+
       - name: APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
+        env:
+          HERALD_KEYSTORE_PASSWORD: ${{ secrets.HERALD_KEYSTORE_PASSWORD }}
+        # arm64 seulement : tous les appareils récents ; ~3x plus léger que 3 ABI.
+        run: ./gradlew --no-daemon assembleRelease -PheraldAbis=arm64-v8a
 
       - name: Artefact APK
         uses: actions/upload-artifact@v4

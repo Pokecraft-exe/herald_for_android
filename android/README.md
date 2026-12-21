@@ -71,6 +71,11 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 - `-PheraldAbis=arm64-v8a` limite la compilation à une ABI (plus rapide en développement).
 - `-PskipCargo` saute la compilation Rust (bibliothèques déjà présentes).
+- APK de release signé avec une clé fixe si `HERALD_KEYSTORE_FILE` et
+  `HERALD_KEYSTORE_PASSWORD` sont définis (alias `herald`, ou `HERALD_KEY_ALIAS`),
+  sinon avec la clé de debug de la machine. En CI : secrets `HERALD_KEYSTORE` (keystore en
+  base64) et `HERALD_KEYSTORE_PASSWORD`. Avec une clé fixe, chaque version s'installe
+  par-dessus la précédente ; sans, il faut désinstaller l'ancienne.
 - La CI ([`android.yml`](../.github/workflows/android.yml)) produit l'APK et le binaire
   Termux en artefacts.
 

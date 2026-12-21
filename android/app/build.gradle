@@ -21,14 +21,27 @@ android {
         }
     }
 
+    // Clé de signature fixe, lue dans l'environnement (secrets de la CI) :
+    // chaque version s'installe alors par-dessus la précédente. Sans elle, la
+    // clé de debug de la machine, différente d'une machine à l'autre.
+    def keystore = System.getenv('HERALD_KEYSTORE_FILE')
+    signingConfigs {
+        if (keystore && file(keystore).exists()) {
+            sideload {
+                storeFile file(keystore)
+                storePassword System.getenv('HERALD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('HERALD_KEY_ALIAS') ?: 'herald'
+                keyPassword System.getenv('HERALD_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Signé avec la clé de debug faute de mieux : remplacez par votre
-            // propre `signingConfig` pour publier.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.findByName('sideload') ?: signingConfigs.debug
         }
     }
 
