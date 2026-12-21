@@ -63,6 +63,8 @@ tasks.register('cargoBuild', Exec) {
     args += ['build', '--release', '-p', 'herald-jni']
     commandLine args
     doFirst {
+        // Pas de bibliothèque d'une ABI non demandée, restée d'une compilation précédente.
+        project.delete(rustJniLibs)
         if (!System.getenv('ANDROID_NDK_HOME')) {
             def ndk = android.ndkDirectory
             if (ndk != null && ndk.exists()) {

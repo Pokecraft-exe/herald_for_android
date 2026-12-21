@@ -2,13 +2,13 @@ package codes.herald.android;
 
 import android.content.Context;
 
-/** Couleurs et libellés partagés par les écrans. */
+/** Couleurs et libellés partagés (mêmes paliers et catégories que l'app de bureau). */
 final class Ui {
     private Ui() {}
 
     static int severityColor(Context c, String severity) {
         switch (severity) {
-            case "error": return c.getColor(R.color.danger);
+            case "critical": case "error": return c.getColor(R.color.danger);
             case "warning": return c.getColor(R.color.warning);
             default: return c.getColor(R.color.info);
         }
@@ -16,26 +16,36 @@ final class Ui {
 
     static String severitySymbol(String severity) {
         switch (severity) {
-            case "error": return "✕";
+            case "critical": case "error": return "✕";
             case "warning": return "!";
             default: return "i";
         }
     }
 
-    /** Gravité d'un relevé, au singulier. */
-    static String severityName(Context c, String severity) {
+    static String severityLabel(Context c, String severity) {
         switch (severity) {
-            case "error": return c.getString(R.string.severity_error_one);
-            case "warning": return c.getString(R.string.severity_warning_one);
-            default: return c.getString(R.string.severity_info_one);
+            case "critical": case "error": return c.getString(R.string.severity_critical);
+            case "warning": return c.getString(R.string.severity_warning);
+            default: return c.getString(R.string.severity_info);
         }
     }
 
     static int gradeColor(Context c, String grade) {
-        if (grade.startsWith("A")) return c.getColor(R.color.success);
-        if (grade.startsWith("B")) return 0xFF5E8F3A;
-        if (grade.startsWith("C")) return c.getColor(R.color.warning);
-        if (grade.startsWith("D")) return 0xFFD06A26;
+        if (grade == null || grade.isEmpty()) return c.getColor(R.color.ink_soft);
+        switch (grade.charAt(0)) {
+            case 'A': return c.getColor(R.color.success);
+            case 'B': return 0xFF5E8F3A;
+            case 'C': return c.getColor(R.color.warning);
+            case 'D': return 0xFFD06A26;
+            default: return c.getColor(R.color.danger);
+        }
+    }
+
+    static int scoreColor(Context c, int score) {
+        if (score >= 90) return c.getColor(R.color.success);
+        if (score >= 75) return 0xFF5E8F3A;
+        if (score >= 60) return c.getColor(R.color.warning);
+        if (score >= 40) return 0xFFD06A26;
         return c.getColor(R.color.danger);
     }
 
@@ -51,4 +61,8 @@ final class Ui {
             default: return category;
         }
     }
+
+    static final String[] CATEGORIES = {
+        "security", "quality", "git", "devops", "pattern", "dependencies", "tests",
+    };
 }

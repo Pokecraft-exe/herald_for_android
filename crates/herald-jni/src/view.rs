@@ -4,12 +4,13 @@
 //! projetée, les points d'une correction, le plan, les patterns… viennent du
 //! modèle de `herald_desktop`, comme dans la fenêtre GPUI. Java ne calcule rien.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde_json::{Value, json};
 
-use herald_desktop::engine::{self, cve, settings};
+use herald_desktop::engine::{self, cve, rule_check, settings};
 use herald_desktop::export::{self, Format};
 use herald_desktop::model::{
     AnalysisReport, Category, Grade, Project, Severity, format_points, patterns, rule_text,
@@ -432,9 +433,7 @@ pub fn dependencies(path: &str) -> Value {
         .map(|dep| {
             let advisories: Vec<Value> = alerts
                 .iter()
-                .filter(|a| {
-                    a.package.as_ref() == dep.name && a.ecosystem.as_ref() == dep.ecosystem
-                })
+                .filter(|a| a.package.as_ref() == dep.name && a.ecosystem.as_ref() == dep.ecosystem)
                 .map(advisory_json)
                 .collect();
             let fixed = cve::highest_version(
@@ -461,7 +460,7 @@ pub fn dependencies(path: &str) -> Value {
 /// Toutes les alertes CVE (écran Alertes), les plus récentes d'abord.
 pub fn alerts() -> Value {
     let mut list = store::load_alerts();
-    list.sort_by(|a, b| b.published_unix.cmp(&a.published_unix));
+    list.sort_by_key(|a| std::cmp::Reverse(a.published_unix));
     let alerts: Vec<Value> = list.iter().map(advisory_json).collect();
     json!({ "alerts": alerts, "unread": unread_alerts() })
 }
@@ -495,6 +494,8 @@ pub fn recheck_cve(path: &str) -> Result<Value, String> {
 /// Catalogue des règles (écran Règles), avec leurs textes en français.
 pub fn rules() -> Value {
     let catalog = engine::rules::catalog();
+    let local: HashSet<String> = store::custom_rules().into_iter().map(|c| c.id).collect();
+    let official: HashSet<&str> = catalog.rules.iter().map(|r| r.id.as_ref()).collect();
     let rules: Vec<Value> = catalog
         .rules
         .iter()
@@ -510,18 +511,106 @@ pub fn rules() -> Value {
                 "fix": text.map(|t| t.fix),
                 "enabled": rule.enabled,
                 "defaultEnabled": rule.default_enabled,
+                "localVersion": local.contains(rule.id.as_ref()),
+            })
+        })
+        .collect();
+    let custom: Vec<Value> = store::custom_rules()
+        .into_iter()
+        .filter(|c| !official.contains(c.id.as_str()))
+        .map(|c| {
+            let meta = herald_engine::dsl::parse_meta(&c.source).ok();
+            json!({
+                "id": c.id,
+                "enabled": c.enabled,
+                "category": meta.as_ref().and_then(|m| Category::from_engine(&m.category)).map(category_id),
+                "severity": meta.as_ref().map(|m| severity_id(Severity::from_engine(&m.severity))),
+                "message": meta.as_ref().map(|m| m.message.clone()),
             })
         })
         .collect();
     json!({
         "rules": rules,
+        "custom": custom,
         "active": catalog.active_count(),
         "overridden": catalog.overridden_count(),
+        "template": rule_check::TEMPLATE,
     })
+}
+
+/// Identifiants déjà pris, sauf `own` (la règle qu'on modifie).
+fn taken_ids(own: &str) -> HashSet<String> {
+    let mut taken: HashSet<String> = engine::rules::catalog()
+        .rules
+        .iter()
+        .map(|r| r.id.to_string())
+        .collect();
+    taken.extend(store::custom_rules().into_iter().map(|r| r.id));
+    taken.remove(own);
+    taken
+}
+
+/// Vérifie une règle en cours d'édition : lecture, identifiant libre, tests.
+pub fn check_rule(source: &str, own: &str) -> Value {
+    let taken = taken_ids(own);
+    let check = rule_check::check(source, |id| taken.contains(id));
+    let tests: Vec<Value> = check
+        .tests
+        .iter()
+        .map(|t| {
+            json!({
+                "target": t.target,
+                "code": t.code,
+                "expectFlag": t.expect_flag,
+                "passed": t.passed,
+            })
+        })
+        .collect();
+    let mut value = json!({
+        "canSave": check.can_save(),
+        "failed": check.failed_tests(),
+        "tests": tests,
+    });
+    match &check.summary {
+        Ok(summary) => {
+            value["summary"] = json!({
+                "id": summary.id,
+                "category": summary.category.map(category_id),
+                "severity": severity_id(summary.severity),
+                "message": summary.message,
+            });
+        }
+        Err(message) => value["error"] = json!(message),
+    }
+    value
+}
+
+/// Enregistre une règle personnelle, ou la version locale d'une règle
+/// officielle (même identifiant). `own` : identifiant de la règle modifiée
+/// (vide pour une nouvelle règle).
+pub fn save_custom_rule(own: &str, source: &str) -> Result<Value, String> {
+    let taken = taken_ids(own);
+    let check = rule_check::check(source, |id| taken.contains(id));
+    let summary = check.summary?;
+    let previous =
+        (!own.is_empty() && store::custom_rules().iter().any(|c| c.id == own)).then_some(own);
+    store::save_custom_rule(previous, &summary.id, source);
+    Ok(json!({ "id": summary.id }))
+}
+
+pub fn set_custom_rule_enabled(id: &str, enabled: bool) {
+    store::set_custom_rule_enabled(id, enabled);
+}
+
+pub fn delete_custom_rule(id: &str) {
+    store::delete_custom_rule(id);
 }
 
 /// Source `.herald` d'une règle.
 pub fn rule_source(id: &str) -> Value {
+    if let Some(custom) = store::custom_rules().into_iter().find(|c| c.id == id) {
+        return json!({ "id": id, "source": custom.source, "local": true });
+    }
     let source = engine::rules::catalog()
         .rules
         .into_iter()
@@ -660,6 +749,16 @@ mod tests {
         let out = tmp.join("r.md");
         export(&path, "md", out.to_str().unwrap()).unwrap();
         assert!(std::fs::read_to_string(&out).unwrap().contains("Herald"));
+
+        // Règles personnelles : le modèle se lit, s'enregistre, puis se supprime.
+        let template = rule_check::TEMPLATE;
+        assert_eq!(check_rule(template, "")["canSave"], true);
+        assert_eq!(save_custom_rule("", template).unwrap()["id"], "ma-regle");
+        assert_eq!(check_rule(template, "")["canSave"], false);
+        assert_eq!(rules()["custom"][0]["id"], "ma-regle");
+        assert_eq!(rule_source("ma-regle")["local"], true);
+        delete_custom_rule("ma-regle");
+        assert!(rules()["custom"].as_array().unwrap().is_empty());
 
         remove_project(&path);
         assert!(projects()["projects"].as_array().unwrap().is_empty());

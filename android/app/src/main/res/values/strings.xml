@@ -1,90 +1,234 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de l'app, en français comme l'app de bureau. -->
 <resources>
     <string name="app_name" translatable="false">Herald</string>
 
-    <string name="home_title">Analyze your code, on your phone</string>
-    <string name="home_subtitle">Explicit rules, precise issues and a score out of 100. No AI, and nothing leaves your device: the Herald engine runs natively on your phone.</string>
-    <string name="analyze_folder">Analyze a folder</string>
-    <string name="analyze_file">Analyze a file</string>
-    <string name="reanalyze_named">Re-analyze %s</string>
-    <string name="open_report">Open a JSON report</string>
-    <string name="termux_card_label">Command line</string>
-    <string name="termux_card_body">Run the herald CLI in Termux, then open its reports here with herald --open.</string>
-    <string name="engine_version">Engine %s · 100%% on-device</string>
+    <!-- Accueil -->
+    <string name="home_title">Analysez votre code, sur votre appareil</string>
+    <string name="home_subtitle">Des règles explicites, des problèmes précis et une note sur 100. Sans IA, et rien ne quitte l\'appareil : le moteur de Herald tourne en natif.</string>
+    <string name="projects">Projets</string>
+    <string name="add_folder">Ajouter un dossier</string>
+    <string name="open_report">Ouvrir un rapport JSON</string>
+    <string name="alerts">Alertes</string>
+    <string name="alerts_count">Alertes (%d)</string>
+    <plurals name="alerts_banner">
+        <item quantity="one">%d vulnérabilité à traiter</item>
+        <item quantity="many">%d vulnérabilités à traiter</item>
+        <item quantity="other">%d vulnérabilités à traiter</item>
+    </plurals>
+    <string name="alerts_banner_body">Des dépendances de vos projets ont des failles connues. Touchez pour les voir.</string>
+    <string name="rules">Règles</string>
+    <string name="project_missing">Dossier introuvable</string>
+    <string name="project_meta">%1$d/100 · %2$s · %3$s</string>
+    <string name="project_not_analyzed">Pas encore analysé</string>
+    <string name="remove_project">Retirer le projet</string>
+    <string name="remove_project_title">Retirer %s ?</string>
+    <string name="remove_project_body">Le projet et son historique disparaissent de l\'app. Les fichiers du dossier ne sont pas touchés.</string>
+    <string name="remove">Retirer</string>
+    <string name="termux_card_label">Ligne de commande</string>
+    <string name="termux_card_body">Lancez le CLI herald dans Termux, puis ouvrez ses rapports ici avec herald --open.</string>
+    <string name="engine_version">Moteur %s · 100 %% local</string>
+    <string name="action_about">À propos</string>
+    <string name="about_text">Herald %1$s — analyse de code déterministe, sans IA.\n\nMoteur %2$s, écrit en Rust et embarqué dans l\'app par une enveloppe Java (JNI). Toute l\'analyse se fait sur cet appareil ; seule la vérification des dépendances interroge la base publique de vulnérabilités OSV.\n\nAGPL-3.0-only.</string>
+    <string name="error_title">Échec de l\'analyse</string>
+    <string name="permission_title">Accès au stockage requis</string>
+    <string name="permission_body">Pour analyser %s sur place, Herald doit pouvoir lire et modifier les fichiers du stockage partagé.</string>
+    <string name="permission_grant">Autoriser</string>
+    <string name="error_sync_permission">L\'app n\'a plus accès à ce dossier. Ajoutez-le de nouveau.</string>
 
-    <string name="progress_scanning">Reading files…</string>
-    <string name="progress_analyzing">Analyzing…</string>
-    <string name="progress_loading">Opening report…</string>
-    <string name="progress_found">%d files found</string>
-    <string name="progress_files">%1$d / %2$d files</string>
+    <!-- Analyse -->
+    <string name="analyzing_named">Analyse de %s</string>
+    <string name="analysis_background_note">L\'analyse tourne sur l\'appareil. Vous pouvez quitter cet écran : elle continue.</string>
+    <string name="percent">%d %%</string>
+    <string name="syncing">Copie des fichiers…</string>
+    <string name="syncing_file">%1$d fichiers · %2$s</string>
+    <string name="action_reanalyze">Relancer l\'analyse</string>
 
+    <!-- Projet -->
+    <string name="tab_overview">Vue d\'ensemble</string>
+    <string name="tab_problems">Problèmes</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_patterns">Patterns</string>
+    <string name="tab_code">Code</string>
+    <string name="tab_dependencies">Dépendances</string>
     <string name="score_value">%d/100</string>
-    <plurals name="summary">
-        <item quantity="one">%1$d issue · %2$d files analyzed</item>
-        <item quantity="other">%1$d issues · %2$d files analyzed</item>
+    <string name="score_short">%1$d · %2$s</string>
+    <string name="since_last">%s depuis la dernière analyse</string>
+    <string name="projected_score">Une fois les corrections marquées faites : %1$d/100 (%2$s)</string>
+    <plurals name="next_grade">
+        <item quantity="one">Encore %1$d point pour passer en %2$s</item>
+        <item quantity="many">Encore %1$d points pour passer en %2$s</item>
+        <item quantity="other">Encore %1$d points pour passer en %2$s</item>
     </plurals>
-    <plurals name="count_errors">
-        <item quantity="one">%d error</item>
-        <item quantity="other">%d errors</item>
+    <string name="categories">Catégories</string>
+    <string name="not_applicable">Sans objet</string>
+    <string name="quick_wins">Gains rapides</string>
+    <string name="packages">Paquets</string>
+    <string name="package_meta">%1$s · %2$d/100 · %3$d problèmes</string>
+    <string name="history">Historique</string>
+    <string name="analysis_meta">%1$d fichiers · %2$d langages · %3$.1f s · %4$s</string>
+    <plurals name="issues">
+        <item quantity="one">%d problème</item>
+        <item quantity="many">%d problèmes</item>
+        <item quantity="other">%d problèmes</item>
     </plurals>
-    <plurals name="count_warnings">
-        <item quantity="one">%d warning</item>
-        <item quantity="other">%d warnings</item>
+    <plurals name="occurrences">
+        <item quantity="one">%d occurrence</item>
+        <item quantity="many">%d occurrences</item>
+        <item quantity="other">%d occurrences</item>
     </plurals>
-    <plurals name="count_infos">
-        <item quantity="one">%d info</item>
-        <item quantity="other">%d infos</item>
+    <string name="resolved">Corrigé</string>
+    <string name="review">À revoir</string>
+    <string name="filter_all">Tout</string>
+    <string name="empty_no_issues">Aucun problème. Beau travail.</string>
+    <string name="empty_filtered">Rien pour ces filtres.</string>
+    <string name="select_problem">Choisissez un problème dans la liste.</string>
+    <string name="plan_title">Plan de correction</string>
+    <string name="plan_intro">Les corrections dans l\'ordre où elles font le plus monter la note.</string>
+    <string name="plan_intro_next">Les %1$d premières suffisent pour passer en %2$s. Les suivantes, dans l\'ordre où elles font le plus monter la note.</string>
+    <string name="plan_then">Ensuite</string>
+    <string name="pattern_ok">Respecté</string>
+    <plurals name="pattern_findings">
+        <item quantity="one">%d écart</item>
+        <item quantity="many">%d écarts</item>
+        <item quantity="other">%d écarts</item>
     </plurals>
+    <string name="pattern_avoid">À éviter</string>
+    <string name="pattern_prefer">À faire</string>
+    <string name="pattern_where">Où</string>
+    <string name="code_only_issues">Avec problèmes</string>
+    <string name="code_unreadable">Dossier illisible.</string>
+    <string name="loading">Chargement…</string>
+    <string name="deps_vulnerable">Vulnérables</string>
+    <string name="deps_direct">Directes</string>
+    <string name="deps_all">Toutes</string>
+    <string name="deps_recheck">Revérifier auprès d\'OSV</string>
+    <string name="deps_none">Aucune dépendance trouvée (package.json, Cargo.toml, requirements.txt, go.mod…).</string>
+    <string name="deps_no_vuln">Aucune vulnérabilité connue. Parfait.</string>
+    <string name="deps_direct_one">directe</string>
+    <string name="deps_transitive_one">transitive</string>
+    <string name="deps_unconfirmed">à confirmer</string>
+    <string name="deps_fix_all">Passez à la version %s pour tout corriger.</string>
+    <plurals name="vulnerabilities">
+        <item quantity="one">%d faille</item>
+        <item quantity="many">%d failles</item>
+        <item quantity="other">%d failles</item>
+    </plurals>
+    <string name="project_settings">Paramètres du projet</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="export_pdf">Exporter en PDF</string>
+    <string name="export_md">Exporter en Markdown</string>
+    <string name="exported">Rapport enregistré</string>
+    <string name="close">Fermer</string>
 
-    <string name="filter_all_categories">All categories</string>
-    <string name="filter_all_severities">All severities</string>
-    <string name="severity_error">Errors</string>
-    <string name="severity_warning">Warnings</string>
-    <string name="severity_info">Infos</string>
-    <string name="severity_error_one">Error</string>
-    <string name="severity_warning_one">Warning</string>
-    <string name="severity_info_one">Info</string>
-    <string name="category_security">Security</string>
-    <string name="category_quality">Quality</string>
-    <string name="category_dependencies">Dependencies</string>
-    <string name="category_git">Git</string>
+    <!-- Problème -->
+    <string name="why">Pourquoi</string>
+    <string name="how_to_fix">Comment corriger</string>
+    <string name="occurrences_title">Occurrences</string>
+    <string name="suggestion">Suggestion : %s</string>
+    <string name="mark_resolved">Marquer comme corrigé</string>
+    <string name="mark_unresolved">Remettre à corriger</string>
+    <string name="gain_explained">Le corriger : %s sur la note.</string>
+    <string name="review_explained">À revoir : cette règle peut se tromper ici. Vérifiez avant de corriger ; elle ne compte pas dans la note.</string>
+    <string name="severity_critical">Critique</string>
+    <string name="severity_warning">Avertissement</string>
+    <string name="severity_info">Info</string>
+    <string name="category_security">Sécurité</string>
+    <string name="category_quality">Qualité</string>
+    <string name="category_dependencies">Dépendances</string>
+    <string name="category_git">Versioning</string>
     <string name="category_pattern">Patterns</string>
     <string name="category_tests">Tests</string>
     <string name="category_devops">DevOps</string>
-    <string name="empty_no_issues">No issues found. Nice work.</string>
-    <string name="empty_filtered">No issues match these filters.</string>
 
-    <string name="detail_location">%1$s, line %2$d, column %3$d</string>
-    <string name="detail_no_source">Source not available for an imported report.</string>
-    <string name="copy">Copy</string>
-    <string name="copied">Copied</string>
-    <string name="close">Close</string>
+    <!-- Fichier -->
+    <string name="line_short">Ligne %d</string>
+    <string name="see_rule">Voir le problème</string>
+    <string name="edit">Modifier</string>
+    <string name="save">Enregistrer</string>
+    <string name="discard_changes">Abandonner les modifications ?</string>
+    <string name="discard">Abandonner</string>
+    <string name="saved_reanalyze">Enregistré. Relancez l\'analyse pour mettre la note à jour.</string>
 
-    <string name="action_reanalyze">Re-analyze</string>
-    <string name="action_share">Share summary</string>
-    <string name="action_export">Save JSON report</string>
-    <string name="action_about">About</string>
-    <string name="about_text">Herald %1$s — deterministic code analysis, without AI.\n\nEngine %2$s, written in Rust and embedded in this app through a Java (JNI) wrapper. All analysis happens on this device; only dependency checks query public vulnerability databases.\n\nAGPL-3.0-only.</string>
-    <string name="exported">Report saved</string>
-    <string name="share_title">Herald report</string>
+    <!-- Règles -->
+    <string name="rules_official">Officielles</string>
+    <string name="rules_mine">Mes règles</string>
+    <string name="rules_summary">%1$d actives sur %2$d · %3$d modifiées par vous</string>
+    <string name="search_rules">Rechercher une règle</string>
+    <string name="rules_mine_empty">Aucune règle personnelle. Créez-en une avec « Nouvelle règle ».</string>
+    <string name="rule_new">Nouvelle règle</string>
+    <string name="rules_reset">Réinitialiser les règles</string>
+    <string name="rules_reset_body">Toutes les règles reviennent à leur état par défaut (activées ou non). Vos règles personnelles sont gardées.</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="rule_local_version">version locale</string>
+    <string name="rule_local_version_body">Vous avez modifié cette règle : votre version remplace l\'officielle dans vos analyses.</string>
+    <string name="rule_source">Source</string>
+    <string name="rule_no_source">Règle écrite en Rust dans le moteur : pas de source .herald.</string>
+    <string name="delete">Supprimer</string>
+    <string name="rule_delete_body">Supprimer cette règle personnelle ?</string>
+    <string name="rule_restore">Revenir à l\'officielle</string>
+    <string name="rule_restore_body">Votre version locale est supprimée ; la règle officielle s\'applique de nouveau.</string>
+    <string name="rule_saved">Règle enregistrée. Elle s\'applique dès la prochaine analyse.</string>
+    <string name="rule_tests_ok">Tests : %d réussis</string>
+    <plurals name="rule_tests_failed">
+        <item quantity="one">Tests : %1$d échec sur %2$d</item>
+        <item quantity="many">Tests : %1$d échecs sur %2$d</item>
+        <item quantity="other">Tests : %1$d échecs sur %2$d</item>
+    </plurals>
+    <string name="rule_no_tests">Pas de bloc tests : ajoutez des exemples pour prouver la règle.</string>
 
-    <string name="error_title">Analysis failed</string>
-    <string name="error_no_files">No files to analyze here.</string>
-    <string name="error_not_report">This file is not a Herald report.</string>
-    <string name="error_read">Could not read: %s</string>
-    <string name="permission_title">Storage access needed</string>
-    <string name="permission_body">To analyze %s by its path, Herald needs access to all files. You can also pick the folder with \"Analyze a folder\" instead.</string>
-    <string name="permission_grant">Grant access</string>
+    <!-- Alertes -->
+    <string name="alerts_unread">Non lues</string>
+    <string name="alerts_empty">Aucune alerte. Les dépendances sont vérifiées à chaque analyse.</string>
+    <string name="mark_read">Marquer comme lue</string>
+    <string name="mark_all_read">Tout marquer comme lu</string>
+    <string name="published_on">publiée le %s</string>
+    <string name="open_advisory">Voir l\'avis</string>
 
-    <string name="termux_title">Herald in Termux</string>
-    <string name="termux_intro">The herald command-line tool runs natively in Termux. Build it once from source, then use it in any project. With --open, the report opens in this app.</string>
-    <string name="termux_open">Open Termux</string>
-    <string name="termux_missing">Termux is not installed. Get it from F-Droid or GitHub.</string>
-    <string name="termux_step_install">1 · Install</string>
-    <string name="termux_step_install_note">Installs Rust and clang, builds herald in release mode and puts it in $PREFIX/bin.</string>
-    <string name="termux_step_run">2 · Analyze</string>
-    <string name="termux_step_open">3 · Open the report in this app</string>
-    <string name="termux_step_open_note">Writes the JSON report and hands it to Herald with termux-open.</string>
-    <string name="termux_step_path">Or: let the app analyze a shared folder</string>
-    <string name="termux_step_path_note">For folders in shared storage (needs all-files access in the app).</string>
+    <!-- Paramètres du projet -->
+    <string name="settings_source_file">Ces réglages viennent du fichier herald.config.json du projet : l\'enregistrement le réécrit.</string>
+    <string name="settings_source_local">Ces réglages sont gardés dans l\'app ; rien n\'est écrit dans le projet. Ajoutez un fichier herald.config.json au projet pour les partager.</string>
+    <string name="settings_ignore">Fichiers ignorés</string>
+    <string name="settings_ignore_help">Un nom, un chemin depuis la racine ou un motif : vendor/, src/gen/*.ts, **/*.min.js. Le .gitignore est déjà respecté.</string>
+    <string name="settings_ignore_add">Ignorer un fichier ou dossier</string>
+    <string name="settings_ignore_hint">include/json.hpp</string>
+    <string name="settings_disabled">Règles désactivées</string>
+    <string name="settings_disabled_add">Désactiver une règle</string>
+    <string name="settings_disabled_hint">long-line</string>
+    <string name="settings_thresholds">Seuils</string>
+    <string name="settings_thresholds_help">Vide : valeur par défaut. 0 : seuil adapté à chaque langage.</string>
+    <string name="settings_none">Aucun</string>
+    <string name="settings_raw">Modifier le JSON</string>
+    <string name="settings_form">Formulaire</string>
+    <string name="settings_saved">Paramètres enregistrés. Relancez l\'analyse pour les appliquer.</string>
+    <string name="add">Ajouter</string>
+    <string-array name="threshold_labels">
+        <item>Lignes par fichier</item>
+        <item>Longueur de ligne</item>
+        <item>Lignes par fonction</item>
+        <item>Paramètres</item>
+        <item>Complexité</item>
+        <item>Imbrication</item>
+        <item>Méthodes par classe</item>
+    </string-array>
+
+    <!-- Rapport importé -->
+    <string name="report_title">Rapport</string>
+    <string name="report_invalid">Ce fichier n\'est pas un rapport Herald.</string>
+    <string name="report_meta">%1$d fichiers · %2$.1f s</string>
+
+    <!-- Termux -->
+    <string name="termux_title">Herald dans Termux</string>
+    <string name="termux_intro">Le CLI herald tourne en natif dans Termux. Compilez-le une fois depuis les sources, puis utilisez-le dans n\'importe quel projet. Avec --open, le rapport s\'ouvre dans cette app.</string>
+    <string name="termux_open">Ouvrir Termux</string>
+    <string name="termux_missing">Termux n\'est pas installé. Installez-le depuis F-Droid ou GitHub.</string>
+    <string name="termux_step_install">1 · Installer</string>
+    <string name="termux_step_install_note">Installe Rust et clang, compile herald en release et le place dans $PREFIX/bin.</string>
+    <string name="termux_step_run">2 · Analyser</string>
+    <string name="termux_step_open">3 · Ouvrir le rapport dans cette app</string>
+    <string name="termux_step_open_note">Écrit le rapport JSON et le confie à Herald avec termux-open.</string>
+    <string name="termux_step_path">Ou : faire analyser un dossier par l\'app</string>
+    <string name="termux_step_path_note">Pour les dossiers du stockage partagé (accès à tous les fichiers requis dans l\'app).</string>
+    <string name="copy">Copier</string>
+    <string name="copied">Copié</string>
 </resources>

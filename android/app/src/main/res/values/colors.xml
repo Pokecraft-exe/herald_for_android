@@ -21,5 +21,6 @@
     <color name="code_line_number">#B0A486</color>
     <color name="emblem_wing">#FFFDF7</color>
     <color name="emblem_line">#B8914A</color>
+    <color name="alert_bg">#FBE9E5</color>
     <color name="halo">#C8A96A</color>
 </resources>

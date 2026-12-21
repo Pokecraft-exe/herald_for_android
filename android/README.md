@@ -9,29 +9,51 @@ Herald tourne en natif sur Android, de deux façons qui partagent le même moteu
 
 ## Architecture
 
+L'app et le CLI utilisent **le cœur de l'app de bureau** (`apps/desktop`, compilé sans
+son interface GPUI : `default-features = false`) : mêmes règles corrigées (`rules/`),
+même prise en compte du `.gitignore` et de `herald.config.json` (clé `ignore` : noms,
+chemins depuis la racine et motifs `*`/`**`), même historique SQLite, même scan CVE (OSV).
+
 ```
-┌──────────────── App Android (Java) ────────────────┐
-│ MainActivity, TermuxActivity   interface native    │
-│ AnalysisSession                fil d'analyse, état │
-│ SourceCollector                lecture SAF → JSON  │
-│ HeraldNative  ── enveloppe Java des fonctions JNI  │
-└───────────────────────┬────────────────────────────┘
-                        │ JNI (JSON aller-retour)
-┌───────────────────────▼────────────────────────────┐
-│ crates/herald-jni   libherald_jni.so (cdylib Rust) │
-│ crates/herald-engine  le moteur (tree-sitter, règles)│
-└────────────────────────────────────────────────────┘
+┌────────────────────── App Android (Java) ──────────────────────┐
+│ MainActivity      projets, alertes CVE, ajout d'un dossier      │
+│ ProjectActivity   Vue d'ensemble · Problèmes · Plan · Patterns  │
+│                   · Code · Dépendances ; export PDF / Markdown  │
+│ GroupActivity / GroupPane   un problème, extraits, « corrigé »   │
+│ FileActivity      code numéroté, problèmes en marge, édition    │
+│ Rules… / RuleEdit…  règles officielles, « Mes règles », éditeur │
+│ AlertsActivity, SettingsActivity, ReportActivity (rapport CLI)  │
+│ Herald / HeraldNative  ── enveloppe Java des fonctions JNI      │
+└──────────────────────────────┬─────────────────────────────────┘
+                               │ JNI (JSON aller-retour)
+┌──────────────────────────────▼─────────────────────────────────┐
+│ crates/herald-jni   vues calculées en Rust (note projetée,     │
+│                     points par correction, plan, patterns…)   │
+│ apps/desktop (lib herald_desktop)  analyse, store, CVE, export │
+│ crates/herald-engine               moteur (tree-sitter, DSL)   │
+└────────────────────────────────────────────────────────────────┘
 ```
 
-- **`HeraldNative`** est l'enveloppe Java : `analyze(requestJson, configJson)`,
-  `analyzePath(path)`, `isAnalyzable(path)`, `progress()`, `version()`. La requête
-  est un `AnalyzeRequest` et la réponse le même JSON que `herald --json`.
-- L'app lit les fichiers via le **Storage Access Framework** (choix d'un dossier ou d'un
-  fichier, sans permission de stockage), puis les confie au moteur. Mêmes règles que le
-  CLI : dossiers cachés ignorés, `herald.config.json` respecté.
-- Le rapport s'affiche dans une interface native : note et score, compteurs par gravité,
-  filtres par catégorie et gravité, relevés groupés par fichier, détail avec l'extrait de
-  code surligné. Partage du résumé, export du rapport JSON, « Réanalyser » le dernier dossier.
+Tous les calculs viennent du modèle de l'app de bureau ; Java ne fait qu'afficher.
+
+### Tablette et téléphone
+
+- **Tablette** (plus petit côté ≥ 600 dp) : rail de navigation à gauche dans un projet,
+  projets et alertes en grille, contenu centré. En paysage (≥ 720 dp de large), deux
+  volets : liste des problèmes | détail, liste des règles | règle, éditeur de règle |
+  vérification, vue d'ensemble en deux colonnes.
+- **Téléphone** : une colonne, onglets en haut, vue d'ensemble allégée ; un problème,
+  une règle ou un fichier s'ouvrent en plein écran.
+
+### Dossiers
+
+- Un dossier du stockage partagé est analysé **sur place** (accès à tous les fichiers
+  demandé une fois) : les modifications faites dans l'app arrivent dans le dossier.
+- Un dossier d'un autre fournisseur (Termux, cloud…) est **copié** dans l'app et
+  resynchronisé avant chaque analyse ; un fichier modifié dans l'app y est réécrit.
+- Pas de clonage Git ni de projet de démo, et pas d'onglet Versioning (lecture du dépôt) :
+  il faudrait le binaire `git`, absent d'Android. Les vérifications Versioning tirées des
+  fichiers restent dans les problèmes.
 
 ## Compiler l'APK
 
@@ -74,6 +96,7 @@ Puis :
 herald .                 # analyse le dossier courant, dans le terminal
 herald src/ --json       # sortie JSON
 herald . --open          # ouvre le rapport dans l'app Herald (interface native)
+herald . --json --open   # idem, en écrivant aussi le JSON dans le terminal
 herald-open ~/storage/shared/projet   # l'app analyse elle-même un dossier partagé
 ```
 
@@ -81,3 +104,15 @@ herald-open ~/storage/shared/projet   # l'app analyse elle-même un dossier part
 permission n'est nécessaire. `herald-open` (ou
 `am start -a codes.herald.android.ANALYZE_PATH -e path <chemin>`) demande à l'app
 d'analyser un chemin du stockage partagé ; elle demande alors l'accès à tous les fichiers.
+
+Le CLI applique la même analyse que l'app (et que l'app de bureau) : un
+`herald.config.json` à la racine du projet est respecté en entier, par exemple :
+
+```json
+{ "ignore": ["bin/", "include/json.hpp"], "rules": { "disable": ["long-line"] } }
+```
+
+Le rapport JSON (`--json`) suit le format v1 de l'app de bureau : `version`, `project`,
+`path`, `score`, `grade`, `files`, `categories[]`, `issues[]` (`rule`, `title`,
+`severity` critical/warning/info, `category`, `file`, `line`, `explanation`, `fix`).
+Le CLI sort avec le code 1 s'il trouve un problème critique.

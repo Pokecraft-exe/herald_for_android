@@ -15,4 +15,5 @@
     <color name="code_bg">#1C1913</color>
     <color name="code_highlight">#4A3B17</color>
     <color name="code_line_number">#6F664F</color>
+    <color name="alert_bg">#3A1F1A</color>
 </resources>

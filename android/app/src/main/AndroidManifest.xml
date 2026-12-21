@@ -8,6 +8,10 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- Modifier un fichier du projet (vue Code, paramètres). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
@@ -33,7 +37,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Rapport JSON (« herald … open » depuis Termux, ou un fichier .json). -->
+            <!-- Rapport JSON (herald avec l'option open depuis Termux, ou un fichier .json). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -43,14 +47,6 @@
                 <data android:mimeType="application/json" />
             </intent-filter>
 
-            <!-- Fichier de code partagé vers Herald. -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/*" />
-                <data android:mimeType="application/*" />
-            </intent-filter>
-
             <!-- Analyse d'un chemin : am start -a codes.herald.android.ANALYZE_PATH -e path /sdcard/projet -->
             <intent-filter>
                 <action android:name="codes.herald.android.ANALYZE_PATH" />
@@ -58,6 +54,40 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".AnalysisActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProjectActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GroupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".RulesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".RuleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RuleEditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".AlertsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReportActivity"
+            android:exported="false" />
         <activity
             android:name=".TermuxActivity"
             android:exported="false"

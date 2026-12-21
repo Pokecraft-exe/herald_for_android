@@ -111,6 +111,19 @@ native!(Java_codes_herald_android_HeraldNative_rules() => Ok(view::rules()));
 
 native!(Java_codes_herald_android_HeraldNative_ruleSource(id) => Ok(view::rule_source(&id)));
 
+native!(Java_codes_herald_android_HeraldNative_checkRule(source, own) => {
+    Ok(view::check_rule(&source, &own))
+});
+
+native!(Java_codes_herald_android_HeraldNative_saveCustomRule(own, source) => {
+    view::save_custom_rule(&own, &source)
+});
+
+native!(Java_codes_herald_android_HeraldNative_deleteCustomRule(id) => {
+    view::delete_custom_rule(&id);
+    ok()
+});
+
 native!(Java_codes_herald_android_HeraldNative_resetRules() => {
     view::reset_rules();
     ok()
@@ -150,6 +163,21 @@ pub extern "system" fn Java_codes_herald_android_HeraldNative_setRuleEnabled<'lo
     let id = arg(&mut env, &id);
     let result = guarded(|| {
         view::set_rule_enabled(&id, enabled != 0);
+        ok()
+    });
+    out(&mut env, &result)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_codes_herald_android_HeraldNative_setCustomRuleEnabled<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
+    id: JString<'local>,
+    enabled: jboolean,
+) -> jstring {
+    let id = arg(&mut env, &id);
+    let result = guarded(|| {
+        view::set_custom_rule_enabled(&id, enabled != 0);
         ok()
     });
     out(&mut env, &result)

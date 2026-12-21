@@ -32,7 +32,7 @@ Détails (architecture, publication, mises à jour) : [`apps/desktop/README.md`]
 
 ## Android
 
-- **App** : interface Android native ; le moteur Rust est embarqué via une enveloppe Java (JNI).
+- **App** : interface Android native (tablette et téléphone) aux fonctions de l'app de bureau ; son cœur Rust est embarqué via une enveloppe Java (JNI).
   `cd android && ./gradlew assembleDebug` (SDK, NDK et `cargo-ndk` requis).
 - **Termux** : `sh android/termux/install.sh` compile et installe `herald` ; `herald . --open`
   affiche le rapport dans l'app.
