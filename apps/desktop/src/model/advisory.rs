@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use gpui::SharedString;
+use crate::text::SharedString;
 use serde::{Deserialize, Serialize};
 
 use super::Severity;
@@ -59,8 +59,8 @@ impl Advisory {
     }
 }
 
-#[cfg(test)]
-pub(crate) fn advisory_for_tests(fixed: Option<&str>) -> Advisory {
+#[doc(hidden)]
+pub fn advisory_for_tests(fixed: Option<&str>) -> Advisory {
     Advisory {
         id: "CVE-2024-0001".into(),
         osv_id: "GHSA-xxxx-yyyy-zzzz".into(),

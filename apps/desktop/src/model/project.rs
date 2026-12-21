@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use gpui::SharedString;
+use crate::text::SharedString;
 
 use super::{AnalysisReport, Grade};
 

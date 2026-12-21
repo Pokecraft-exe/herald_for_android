@@ -1,4 +1,4 @@
-use gpui::SharedString;
+use crate::text::SharedString;
 
 use super::{Category, Severity};
 

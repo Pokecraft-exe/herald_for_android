@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use gpui::SharedString;
+use crate::text::SharedString;
 use herald_engine::dependencies::{Dependency as EngineDependency, manifest};
 use herald_engine::types::FileInput;
 use serde::{Deserialize, Serialize};

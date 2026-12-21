@@ -76,18 +76,6 @@ static FILES: &[(&str, &[u8])] = embed![
     "icons/sparkles.svg",
 ];
 
-/// Polices de la charte Herald (licence SIL OFL 1.1, voir `assets/fonts/OFL.md`).
-static FONTS: &[(&str, &[u8])] = embed![
-    "fonts/inter-400.ttf",
-    "fonts/inter-500.ttf",
-    "fonts/inter-600.ttf",
-    "fonts/inter-700.ttf",
-    "fonts/space-grotesk-600.ttf",
-    "fonts/space-grotesk-700.ttf",
-    "fonts/jetbrains-mono-400.ttf",
-    "fonts/jetbrains-mono-500.ttf",
-];
-
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         Ok(FILES
@@ -105,17 +93,9 @@ impl AssetSource for Assets {
     }
 }
 
-/// Fichier d'une police embarquée (`"fonts/inter-400.ttf"`), pour l'export PDF.
-pub fn font(path: &str) -> Option<&'static [u8]> {
-    FONTS
-        .iter()
-        .find(|(name, _)| *name == path)
-        .map(|(_, bytes)| *bytes)
-}
-
 /// Enregistre les polices embarquées auprès du système de texte de GPUI.
 pub fn register_fonts(cx: &App) -> Result<()> {
-    let fonts = FONTS
+    let fonts = crate::fonts::FONTS
         .iter()
         .map(|(_, bytes)| Cow::Borrowed(*bytes))
         .collect();

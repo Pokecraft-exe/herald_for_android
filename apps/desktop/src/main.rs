@@ -7,19 +7,15 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod assets;
-mod engine;
-mod export;
-mod headless;
-mod model;
-mod paths;
-mod service;
-mod store;
 mod theme;
-mod time;
 mod ui;
 
-/// Version de l'app (`version` de `Cargo.toml`).
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+// Cœur sans interface (bibliothèque `herald_desktop`, partagée avec l'app
+// Android) : les vues y accèdent par `crate::engine`, `crate::model`…
+#[allow(unused_imports)]
+use herald_desktop::{
+    VERSION, engine, export, fonts, headless, model, paths, service, store, time,
+};
 
 use gpui::{
     App, AppContext, Application, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions,

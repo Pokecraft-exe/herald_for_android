@@ -2,7 +2,7 @@
 //! sinon catalogue intégré au moteur. Les règles maintenues par l'app
 //! (`rules/`, voir `local_rules`) remplacent celles de même identifiant.
 
-use gpui::SharedString;
+use crate::text::SharedString;
 use herald_engine::dsl::BuiltinRule;
 use serde::Deserialize;
 

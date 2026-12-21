@@ -397,7 +397,7 @@ fn gray(level: f32) -> Color {
 fn pdf(blocks: &[Block], title: &str) -> Result<Vec<u8>, String> {
     let (doc, page, layer) = PdfDocument::new(title, Mm(PAGE_W), Mm(PAGE_H), "Page");
     let font = |path: &str| {
-        let bytes = crate::assets::font(path).ok_or_else(|| format!("police {path} absente"))?;
+        let bytes = crate::fonts::font(path).ok_or_else(|| format!("police {path} absente"))?;
         doc.add_external_font(Cursor::new(bytes))
             .map_err(|err| format!("police {path} : {err}"))
     };

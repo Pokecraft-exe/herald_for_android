@@ -1,4 +1,4 @@
-use gpui::SharedString;
+use crate::text::SharedString;
 use serde::{Deserialize, Serialize};
 
 /// Gravité d'un problème, de la plus à la moins grave.

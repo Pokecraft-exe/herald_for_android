@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use gpui::SharedString;
+use crate::text::SharedString;
 use herald_engine::score::{self, overall_score};
 use serde::{Deserialize, Serialize};
 

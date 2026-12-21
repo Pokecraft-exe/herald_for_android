@@ -16,8 +16,9 @@ pub mod sample;
 mod usage;
 
 pub use advisory::Advisory;
-#[cfg(test)]
-pub(crate) use advisory::advisory_for_tests;
+// Pour les tests (de la bibliothèque et des vues du binaire).
+#[doc(hidden)]
+pub use advisory::advisory_for_tests;
 pub use grade::{Grade, GradeTone};
 pub use issue::{Category, Issue, Severity, humanize_rule};
 pub use project::Project;

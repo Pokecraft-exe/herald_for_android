@@ -30,7 +30,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use gpui::SharedString;
+use crate::text::SharedString;
 use herald_engine::builtins::{devops, testing::is_test_file};
 use herald_engine::category::Category as EngineCategory;
 use herald_engine::config::Config;

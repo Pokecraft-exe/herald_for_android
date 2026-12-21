@@ -229,7 +229,7 @@ fn is_minified(code: &str) -> bool {
 /// `(langage, code, doit être relevé)`. Même échappement que le moteur
 /// (`\n`, `\t`, `\x` → `x`).
 #[cfg(test)]
-pub(crate) fn examples(source: &str) -> Vec<(String, String, bool)> {
+pub fn examples(source: &str) -> Vec<(String, String, bool)> {
     let mut out = Vec::new();
     let Some(start) = source.find("tests {") else {
         return out;

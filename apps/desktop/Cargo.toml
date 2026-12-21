@@ -7,9 +7,21 @@ description = "Herald Desktop : analyse de code 100 % locale, interface native G
 license = "AGPL-3.0-only"
 publish = false
 
+# Cœur sans interface (moteur, modèle, historique, export), partagé avec
+# l'app Android (`crates/herald-jni`).
+[lib]
+name = "herald_desktop"
+path = "src/lib.rs"
+
 [[bin]]
 name = "herald-desktop"
 path = "src/main.rs"
+required-features = ["ui"]
+
+[features]
+default = ["ui"]
+# Interface GPUI (binaire `herald-desktop`).
+ui = ["dep:gpui", "dep:sysinfo", "dep:unicode-segmentation"]
 
 [dependencies]
 rusqlite = { version = "0.37", features = ["bundled"] }
@@ -21,18 +33,18 @@ include_dir = "0.7"
 # Moteur d'analyse de Herald (`crates/herald-engine` de ce dépôt).
 herald-engine = { path = "../../crates/herald-engine" }
 anyhow = "1"
-gpui = "0.2.2"
+gpui = { version = "0.2.2", optional = true }
 # Dossiers de données et dossier personnel selon le système (`src/paths.rs`).
 dirs = "5"
 # Export du rapport en PDF (`src/export.rs`), police Inter embarquée.
 printpdf = "0.7"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-unicode-segmentation = "1.13.3"
+unicode-segmentation = { version = "1.13.3", optional = true }
 ureq = { version = "3.5.1", features = ["json"] }
 tokio = { version = "1", features = ["rt-multi-thread"] }
 # Mémoire et processeur de l'app pendant une analyse (`src/ui/resource_monitor.rs`).
-sysinfo = { version = "0.31", default-features = false, features = ["system"] }
+sysinfo = { version = "0.31", default-features = false, features = ["system"], optional = true }
 ignore = "0.4"
 
 # Icône et informations de version de l'exécutable Windows (`build.rs`).
