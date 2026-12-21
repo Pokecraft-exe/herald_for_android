@@ -2,23 +2,30 @@
 //!
 //!   herald [chemin]          analyse un fichier ou un dossier (défaut : ".")
 //!   herald [chemin] --json   sortie JSON
+//!   herald [chemin] --open   (Android / Termux) ouvre le rapport dans l'app Herald
 
-use std::fs;
 use std::path::Path;
 
-use walkdir::{DirEntry, WalkDir};
-
 use herald_engine::config::Config;
-use herald_engine::dependencies::manifest;
-use herald_engine::language::Language;
-use herald_engine::types::{AnalyzeRequest, FileInput, Severity};
+use herald_engine::types::{AnalyzeRequest, Severity};
+
+use herald_cli::collect_files;
 
 const WIDTH: usize = 76;
 
 #[tokio::main]
 async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        print_help();
+        return;
+    }
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("herald {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     let as_json = args.iter().any(|a| a == "--json");
+    let open_in_app = args.iter().any(|a| a == "--open");
     let target = args
         .iter()
         .find(|a| !a.starts_with("--"))
@@ -40,67 +47,56 @@ async fn main() {
     } else {
         print_human(&response);
     }
+    if open_in_app {
+        open_report_in_app(&response);
+    }
 
     if response.score.errors > 0 {
         std::process::exit(1);
     }
 }
 
-fn collect_files(path: &str, config: &Config) -> Vec<FileInput> {
-    let p = Path::new(path);
-    if p.is_file() {
-        return read_file(p).into_iter().collect();
+fn print_help() {
+    println!(
+        "herald {} — analyse de code déterministe, sans IA\n\n\
+         Usage : herald [chemin] [options]\n\n\
+         Options :\n  \
+           --json       sortie JSON\n  \
+           --open       ouvre le rapport dans l'app Android Herald (Termux)\n  \
+           -V, --version\n  \
+           -h, --help",
+        env!("CARGO_PKG_VERSION")
+    );
+}
+
+/// Écrit le rapport JSON dans un fichier temporaire et le confie à
+/// `termux-open`, qui le partage (via le fournisseur de contenu de Termux)
+/// avec l'app Android Herald : celle-ci l'affiche avec son interface native.
+fn open_report_in_app(response: &herald_engine::types::AnalyzeResponse) {
+    let dir = std::env::var_os("TMPDIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let path = dir.join(format!("herald-report-{stamp}.json"));
+    let json = serde_json::to_string(response).unwrap();
+    if let Err(e) = std::fs::write(&path, json) {
+        eprintln!("Impossible d'écrire le rapport {} : {e}", path.display());
+        return;
     }
-    WalkDir::new(p)
-        .into_iter()
-        .filter_entry(|e| !is_hidden(e) && !is_ignored(e.path(), &config.ignore))
-        .filter_map(|e| e.ok())
-        .filter(|e| e.file_type().is_file())
-        .map(|e| {
-            let path = e.path();
-            let code = if is_supported(path) || is_manifest(path) {
-                fs::read_to_string(path).unwrap_or_default()
-            } else {
-                String::new()
-            };
-            FileInput {
-                path: path.display().to_string(),
-                code,
-            }
-        })
-        .collect()
-}
-
-fn is_supported(p: &Path) -> bool {
-    Language::from_path(&p.display().to_string()).is_some()
-}
-
-fn is_manifest(p: &Path) -> bool {
-    p.to_str().is_some_and(manifest::is_manifest)
-}
-
-fn is_ignored(path: &Path, patterns: &[String]) -> bool {
-    patterns.iter().any(|pat| {
-        let pat = pat.trim_matches('/');
-        !pat.is_empty() && path.components().any(|c| c.as_os_str() == pat)
-    })
-}
-
-fn is_hidden(entry: &DirEntry) -> bool {
-    entry.file_type().is_dir()
-        && entry
-            .file_name()
-            .to_str()
-            .map(|s| s != "." && s.starts_with('.'))
-            .unwrap_or(false)
-}
-
-fn read_file(p: &Path) -> Option<FileInput> {
-    let code = fs::read_to_string(p).ok()?;
-    Some(FileInput {
-        path: p.display().to_string(),
-        code,
-    })
+    let status = std::process::Command::new("termux-open")
+        .args(["--view", "--content-type", "application/json"])
+        .arg(&path)
+        .status();
+    match status {
+        Ok(s) if s.success() => {}
+        _ => eprintln!(
+            "termux-open indisponible : ouvrez {} avec l'app Herald (Termux:API / termux-tools requis).",
+            path.display()
+        ),
+    }
 }
 
 fn severity_rank(s: &Severity) -> u8 {

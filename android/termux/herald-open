@@ -1,0 +1,16 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# Fait analyser un dossier du stockage partagé par l'app Android Herald
+# (interface native), sans passer par le CLI :
+#
+#   herald-open ~/storage/shared/mon-projet
+#
+# L'app doit avoir l'accès « tous les fichiers » ; elle le demande sinon.
+set -eu
+target=$(realpath "${1:-.}")
+case "$target" in
+    /data/data/com.termux/*)
+        echo "L'app Herald ne peut pas lire le dossier privé de Termux." >&2
+        echo "Utilisez plutôt :  herald \"$1\" --open" >&2
+        exit 1 ;;
+esac
+am start -a codes.herald.android.ANALYZE_PATH -e path "$target" >/dev/null

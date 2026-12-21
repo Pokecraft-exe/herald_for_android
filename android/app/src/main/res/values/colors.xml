@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palette de l'app de bureau (apps/desktop/src/theme.rs), thème clair. -->
+<resources>
+    <color name="bg_page">#F5F0E6</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="border">#E3D9C0</color>
+    <color name="ink">#2B2318</color>
+    <color name="ink_muted">#6B6357</color>
+    <color name="ink_soft">#8A7D62</color>
+    <color name="accent">#EAA11A</color>
+    <color name="accent_dark">#B8914A</color>
+    <color name="accent_text">#7A5A12</color>
+    <color name="on_accent">#2B2318</color>
+    <color name="success">#2F7A4A</color>
+    <color name="warning">#B07400</color>
+    <color name="danger">#B8372A</color>
+    <color name="info">#3D6FA8</color>
+    <color name="track">#ECE3CD</color>
+    <color name="code_bg">#FBF8F1</color>
+    <color name="code_highlight">#FBEAC0</color>
+    <color name="code_line_number">#B0A486</color>
+    <color name="emblem_wing">#FFFDF7</color>
+    <color name="emblem_line">#B8914A</color>
+    <color name="halo">#C8A96A</color>
+</resources>

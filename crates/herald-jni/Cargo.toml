@@ -1,0 +1,19 @@
+[package]
+name = "herald-jni"
+version = "0.1.0"
+edition = "2024"
+description = "Pont JNI entre le moteur Herald et l'app Android (enveloppe Java `codes.herald.android.HeraldNative`)."
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+name = "herald_jni"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+herald-engine = { path = "../herald-engine" }
+herald-cli = { path = "../herald-cli" }
+jni = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread"] }

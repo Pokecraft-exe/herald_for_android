@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_page">#17140F</color>
+    <color name="bg_surface">#221E17</color>
+    <color name="border">#3A3326</color>
+    <color name="ink">#F2EBDD</color>
+    <color name="ink_muted">#BDB3A1</color>
+    <color name="ink_soft">#998C72</color>
+    <color name="accent_text">#F0C062</color>
+    <color name="success">#5DBB7F</color>
+    <color name="warning">#E2A93B</color>
+    <color name="danger">#E8695B</color>
+    <color name="info">#7FA9DE</color>
+    <color name="track">#3A3326</color>
+    <color name="code_bg">#1C1913</color>
+    <color name="code_highlight">#4A3B17</color>
+    <color name="code_line_number">#6F664F</color>
+</resources>

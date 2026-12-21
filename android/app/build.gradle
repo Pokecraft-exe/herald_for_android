@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ABI Android visées, et cible Rust correspondante.
+def rustAbis = (project.findProperty('heraldAbis') ?: 'arm64-v8a,armeabi-v7a,x86_64').split(',')
+def rustJniLibs = layout.buildDirectory.dir('rustJniLibs')
+
+android {
+    namespace 'codes.herald.android'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'codes.herald.android'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+        ndk {
+            abiFilters(*rustAbis)
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Signé avec la clé de debug faute de mieux : remplacez par votre
+            // propre `signingConfig` pour publier.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs += rustJniLibs
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+}
+
+// Compile le moteur Rust (`crates/herald-jni`) pour chaque ABI avec cargo-ndk
+// (`cargo install cargo-ndk`) et range les `.so` là où Gradle les embarque.
+// `-PskipCargo` saute l'étape (bibliothèques déjà compilées par la CI).
+tasks.register('cargoBuild', Exec) {
+    group 'build'
+    description 'Builds libherald_jni.so for every Android ABI with cargo-ndk.'
+    onlyIf { !project.hasProperty('skipCargo') }
+    workingDir rootProject.file('..')
+    def args = ['cargo', 'ndk', '--platform', '24', '-o', rustJniLibs.get().asFile.absolutePath]
+    rustAbis.each { args += ['-t', it] }
+    args += ['build', '--release', '-p', 'herald-jni']
+    commandLine args
+    doFirst {
+        if (!System.getenv('ANDROID_NDK_HOME')) {
+            def ndk = android.ndkDirectory
+            if (ndk != null && ndk.exists()) {
+                environment 'ANDROID_NDK_HOME', ndk.absolutePath
+            }
+        }
+    }
+}
+
+tasks.named('preBuild') { dependsOn 'cargoBuild' }
